@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d6" for="edge" attr.name="source_id" attr.type="string"/>
+<key id="d5" for="edge" attr.name="keywords" attr.type="string"/>
+<key id="d4" for="edge" attr.name="description" attr.type="string"/>
+<key id="d3" for="edge" attr.name="weight" attr.type="double"/>
+<key id="d2" for="node" attr.name="source_id" attr.type="string"/>
+<key id="d1" for="node" attr.name="description" attr.type="string"/>
+<key id="d0" for="node" attr.name="entity_type" attr.type="string"/>
+<graph edgedefault="undirected"><node id="&quot;投标人&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"投标人 is an organization participating in a bidding process, providing detailed information about its structure, qualifications, and financial status."&lt;SEP&gt;"投标人 is an organization participating in the bidding process, subject to regulations and integrity evaluations."&lt;SEP&gt;"投标人 is the organization submitting the bid for the design project, providing all necessary documentation and commitments."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-c64c1280cd1e59bf6c8c5b3b46f38180&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;招标人&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"招标人 is the organization responsible for the design project's bidding process, receiving and evaluating the bids."</data>
+  <data key="d2">chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;法定代表人&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"法定代表人 is the legal representative of the bidding organization, authorized to sign documents and make decisions on behalf of the organization."&lt;SEP&gt;"法定代表人 is the legal representative of the bidding organization, responsible for signing and authorizing the bid documents."&lt;SEP&gt;"法定代表人 is the legal representative of the bidding organization, responsible for signing or sealing the commitment document."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-c64c1280cd1e59bf6c8c5b3b46f38180&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;项目负责人&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"项目负责人 is the individual designated to lead the design project, ensuring its completion according to the contract terms."&lt;SEP&gt;"项目负责人 is the person in charge of the project, responsible for overseeing the design and execution of the project."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;设计费用清单&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"设计费用清单 is a detailed list of design-related costs provided by the bidding organization, forming part of the bid submission."</data>
+  <data key="d2">chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;投标承诺书&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标承诺书 is a formal document where the bidding organization commits to the terms and conditions of the bid, including project completion and compliance."</data>
+  <data key="d2">chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;联合体协议书&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"联合体协议书 is a category of document that outlines the agreement between parties in a joint venture for the bidding process."&lt;SEP&gt;"联合体协议书 is a formal agreement between parties forming a consortium for the bidding process, outlining their collaboration terms."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;联合体主办方证明书&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"联合体主办方证明书 is a category of document that certifies the lead party in a joint venture for the bidding process."&lt;SEP&gt;"联合体主办方证明书 is a document certifying the lead party in a consortium, confirming their role in the bidding process."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;投标人概况&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标人概况 is a category of document that provides detailed information about the bidding organization, including its registration, qualifications, and contact details."&lt;SEP&gt;"投标人概况 provides an overview of the bidding organization, including its background, capabilities, and qualifications."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;投标人近年财务状况表&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标人近年财务状况表 is a category of document that provides financial information about the bidding organization, including audited financial reports."&lt;SEP&gt;"投标人近年财务状况表 is a financial statement detailing the bidding organization's recent financial performance, submitted as part of the bid."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;投标人类似设计业绩表&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标人类似设计业绩表 lists the bidding organization's past design projects, demonstrating their experience and expertise."</data>
+  <data key="d2">chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;投标人近年发生的诉讼及仲裁情况&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标人近年发生的诉讼及仲裁情况 documents any recent legal disputes or arbitration cases involving the bidding organization, submitted for transparency."&lt;SEP&gt;"投标人近年发生的诉讼及仲裁情况 is a category of document that details any legal disputes or arbitration involving the bidding organization."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;主要专业设计负责人&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"主要专业设计负责人 is the lead professional responsible for the design aspects of the project, ensuring technical quality and compliance."&lt;SEP&gt;"主要专业设计负责人 is the person responsible for leading the design team in the bidding process."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;其他人员汇总表&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"其他人员汇总表 is a category of document that lists the qualifications and roles of other key personnel involved in the bidding process."&lt;SEP&gt;"其他人员汇总表 is a summary of additional personnel involved in the project, detailing their roles and qualifications."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;设计质量、进度、后期服务保证措施&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"设计质量、进度、后期服务保证措施 is a category of document that outlines the measures taken by the bidding organization to ensure quality, progress, and post-service support."&lt;SEP&gt;"设计质量、进度、后期服务保证措施 outlines the measures to ensure design quality, project timelines, and post-project services."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;其他相关资料&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"其他相关资料 includes any additional documents or information submitted by the bidding organization to support their bid."&lt;SEP&gt;"其他相关资料 is a category of document that includes additional information and commitments provided by the bidding organization."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;法定代表人授权委托书&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"法定代表人授权委托书 is a document authorizing a representative to act on behalf of the legal representative in the bidding process."</data>
+  <data key="d2">chunk-80452d75dd399f823cb280713458122d</data>
+</node>
+<node id="&quot;委托代理人&quot;">
+  <data key="d0">"PERSON"</data>
+  <data key="d1">"委托代理人 is an individual authorized by the bidding organization to act on its behalf in the bidding process."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54</data>
+</node>
+<node id="&quot;乌鲁木齐市&quot;">
+  <data key="d0">"GEO"</data>
+  <data key="d1">"乌鲁木齐市 is a city in China where the construction industry's integrity evaluation system is referenced, indicating its regulatory authority in the region."&lt;SEP&gt;"乌鲁木齐市 is a location mentioned in the context of the bidding process, specifically in relation to the construction industry's integrity evaluation."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<node id="&quot;投标&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"投标 is the event of submitting a bid for a project, involving various documents and qualifications to be considered for selection."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54</data>
+</node>
+<node id="&quot;设计资质证书&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"设计资质证书 is a category of certification that indicates the qualifications and capabilities of the bidding organization in design work."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54</data>
+</node>
+<node id="&quot;投标人类似业绩表&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"投标人类似业绩表 is a category of document that lists the bidding organization's past projects and performance."</data>
+  <data key="d2">chunk-9f0b1f4a3538fa8a7293a6e432629f54</data>
+</node>
+<node id="&quot;建筑行业诚信评价&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"建筑行业诚信评价 refers to the integrity evaluation system in the construction industry, used to assess and regulate the behavior of bidders."</data>
+  <data key="d2">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<node id="&quot;法规及有关文件规定&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"法规及有关文件规定 refers to the laws and relevant documents that regulate the bidding process, ensuring compliance and integrity."</data>
+  <data key="d2">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<node id="&quot;行政监督部门&quot;">
+  <data key="d0">"ORGANIZATION"</data>
+  <data key="d1">"行政监督部门 is the administrative supervisory department responsible for overseeing and enforcing regulations in the bidding process."</data>
+  <data key="d2">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<node id="&quot;投标行为&quot;">
+  <data key="d0">"EVENT"</data>
+  <data key="d1">"投标行为 refers to the act of participating in the bidding process, which is subject to evaluation and regulation."</data>
+  <data key="d2">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<node id="&quot;中标资格&quot;">
+  <data key="d0">"CATEGORY"</data>
+  <data key="d1">"中标资格 refers to the eligibility to win a bid, which can be revoked if the bidder fails to comply with regulations."</data>
+  <data key="d2">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</node>
+<edge source="&quot;投标人&quot;" target="&quot;招标人&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"投标人 submits the bid to 招标人, who evaluates and potentially awards the project to 投标人."</data>
+  <data key="d5">"bidding process, project award"</data>
+  <data key="d6">chunk-80452d75dd399f823cb280713458122d</data>
+</edge>
+<edge source="&quot;投标人&quot;" target="&quot;法定代表人&quot;">
+  <data key="d3">26.0</data>
+  <data key="d4">"The legal representative is responsible for the bidding organization's commitment to compliance and integrity."&lt;SEP&gt;"The 法定代表人 is the legal representative of the 投标人, authorized to make decisions and sign documents on behalf of the organization."&lt;SEP&gt;"法定代表人 represents and authorizes 投标人 in the bidding process, ensuring the bid's legitimacy."</data>
+  <data key="d5">"authorization, legal representation"&lt;SEP&gt;"authorization, representation"&lt;SEP&gt;"responsibility, legal authority"</data>
+  <data key="d6">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-c64c1280cd1e59bf6c8c5b3b46f38180&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</edge>
+<edge source="&quot;投标人&quot;" target="&quot;项目负责人&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"The 项目负责人 is responsible for overseeing the project on behalf of the 投标人."&lt;SEP&gt;"项目负责人 is appointed by 投标人 to lead the design project, ensuring its successful execution."</data>
+  <data key="d5">"project leadership, execution"&lt;SEP&gt;"project management, responsibility"</data>
+  <data key="d6">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-80452d75dd399f823cb280713458122d</data>
+</edge>
+<edge source="&quot;投标人&quot;" target="&quot;委托代理人&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"The 委托代理人 is authorized by the 投标人 to act on its behalf in the bidding process."</data>
+  <data key="d5">"delegation, representation"</data>
+  <data key="d6">chunk-9f0b1f4a3538fa8a7293a6e432629f54</data>
+</edge>
+<edge source="&quot;投标人&quot;" target="&quot;乌鲁木齐市&quot;">
+  <data key="d3">14.0</data>
+  <data key="d4">"The bidding organization is subject to the regulations and integrity evaluation system enforced by 乌鲁木齐市."&lt;SEP&gt;"The 投标人 is subject to the construction industry's integrity evaluation in 乌鲁木齐市, which can impact its bidding eligibility."</data>
+  <data key="d5">"regulation, compliance"&lt;SEP&gt;"regulatory compliance, industry standards"</data>
+  <data key="d6">chunk-9f0b1f4a3538fa8a7293a6e432629f54&lt;SEP&gt;chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+<edge source="&quot;投标人&quot;" target="&quot;建筑行业诚信评价&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"The bidding organization's behavior is assessed and regulated by the construction industry's integrity evaluation system."</data>
+  <data key="d5">"integrity, evaluation"</data>
+  <data key="d6">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+<edge source="&quot;设计费用清单&quot;" target="&quot;投标承诺书&quot;">
+  <data key="d3">6.0</data>
+  <data key="d4">"设计费用清单 is part of the 投标承诺书, detailing the costs associated with the design project."</data>
+  <data key="d5">"cost breakdown, bid documentation"</data>
+  <data key="d6">chunk-80452d75dd399f823cb280713458122d</data>
+</edge>
+<edge source="&quot;建筑行业诚信评价&quot;" target="&quot;投标行为&quot;">
+  <data key="d3">7.0</data>
+  <data key="d4">"The bidding behavior is evaluated and regulated by the construction industry's integrity evaluation system."</data>
+  <data key="d5">"evaluation, regulation"</data>
+  <data key="d6">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+<edge source="&quot;法规及有关文件规定&quot;" target="&quot;行政监督部门&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"The administrative supervisory department enforces the laws and relevant documents that regulate the bidding process."</data>
+  <data key="d5">"enforcement, regulation"</data>
+  <data key="d6">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+<edge source="&quot;行政监督部门&quot;" target="&quot;中标资格&quot;">
+  <data key="d3">9.0</data>
+  <data key="d4">"The eligibility to win a bid can be revoked by the administrative supervisory department if the bidder fails to comply with regulations."</data>
+  <data key="d5">"compliance, enforcement"</data>
+  <data key="d6">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+<edge source="&quot;投标行为&quot;" target="&quot;中标资格&quot;">
+  <data key="d3">8.0</data>
+  <data key="d4">"The bidding behavior directly affects the eligibility to win a bid, as non-compliance can lead to disqualification."</data>
+  <data key="d5">"compliance, eligibility"</data>
+  <data key="d6">chunk-c64c1280cd1e59bf6c8c5b3b46f38180</data>
+</edge>
+</graph></graphml>

@@ -1,0 +1,36 @@
+﻿# Secrets / local config
+.env
+.env.*
+*.key
+
+# Python cache/env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+
+# Runtime outputs and temporary files
+uploads/
+temp_uploads/
+out/
+output/
+*.log
+lightrag.log
+
+# Large generated artifacts
+*.docx
+*.pdf
+
+# Large local index data
+index_default*/
+
+# local experiments
+zhaobiao2/**/output/
+zhaobiao2/**/out/

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投标文件智能检查系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#36D399',
+                        warning: '#FF9F43',
+                        danger: '#F43F5E',
+                        dark: '#334155',
+                        'dark-light': '#64748B',
+                        light: '#F1F5F9'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-soft {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #165DFF 0%, #0F46B8 100%);
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="gradient-bg text-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-file-text-o text-2xl" aria-hidden="true"></i>
+                <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold">投标文件智能检查系统</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="hover:text-light transition-custom flex items-center">
+                    <i class="fa fa-question-circle mr-1"></i>帮助
+                </a>
+                <a href="#" class="hover:text-light transition-custom flex items-center">
+                    <i class="fa fa-history mr-1"></i>历史
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow container mx-auto px-4 py-8 md:py-12">
+        <!-- 介绍卡片 -->
+        <div class="bg-white rounded-xl shadow-soft p-6 mb-8 transform transition-custom hover:shadow-lg">
+            <h2 class="text-[clamp(1.25rem,2vw,1.5rem)] font-semibold text-dark mb-2">投标文件合规性检查</h2>
+            <p class="text-dark-light">上传您的投标文件(.docx格式)，系统将自动检查文件是否符合招标要求，识别潜在问题并提供改进建议。</p>
+        </div>
+
+        <!-- 上传区域 -->
+        <div id="uploadContainer" class="bg-white rounded-xl shadow-soft p-8 mb-8 transition-custom hover:shadow-lg">
+            <div class="max-w-2xl mx-auto">
+                <div id="dropZone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-custom hover:border-primary/50 hover:bg-primary/5 cursor-pointer">
+                    <div class="mb-4 text-primary/80">
+                        <i class="fa fa-cloud-upload text-5xl mb-3"></i>
+                        <h3 class="text-xl font-medium">拖放文件到此处或点击上传</h3>
+                        <p class="text-dark-light mt-1">支持 .docx 格式文件，最大 20MB</p>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <label for="fileInput" class="inline-block bg-primary text-white py-3 px-6 rounded-lg shadow-md transition-custom hover:bg-primary/90 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 cursor-pointer">
+                            <i class="fa fa-file-word-o mr-2"></i>选择投标文件
+                            <input id="fileInput" type="file" accept=".docx" class="hidden" />
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- 上传进度 -->
+                <div id="progressContainer" class="mt-6 hidden">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span id="fileName" class="font-medium"></span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progressBar" class="bg-primary h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果区域 -->
+        <div id="resultContainer" class="bg-white rounded-xl shadow-soft p-6 mb-8 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-semibold text-dark">检查结果</h2>
+                <button id="clearResults" class="text-dark-light hover:text-danger transition-custom flex items-center">
+                    <i class="fa fa-trash-o mr-1"></i>清除结果
+                </button>
+            </div>
+            
+            <div id="resultStats" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success mr-3">
+                            <i class="fa fa-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-dark-light text-sm">符合要求</p>
+                            <p id="successCount" class="text-2xl font-semibold">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center text-warning mr-3">
+                            <i class="fa fa-exclamation"></i>
+                        </div>
+                        <div>
+                            <p class="text-dark-light text-sm">需要注意</p>
+                            <p id="warningCount" class="text-2xl font-semibold">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center text-danger mr-3">
+                            <i class="fa fa-times"></i>
+                        </div>
+                        <div>
+                            <p class="text-dark-light text-sm">不符合项</p>
+                            <p id="errorCount" class="text-2xl font-semibold">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="resultTabs" class="border-b border-gray-200 mb-4">
+                <button class="resultTab py-3 px-4 border-b-2 border-primary text-primary font-medium" data-tab="all">全部结果</button>
+                <button class="resultTab py-3 px-4 border-b-2 border-transparent text-dark-light hover:text-dark transition-custom" data-tab="error">不符合项</button>
+                <button class="resultTab py-3 px-4 border-b-2 border-transparent text-dark-light hover:text-dark transition-custom" data-tab="warning">需要注意</button>
+            </div>
+            
+            <div id="resultContent" class="max-h-[500px] overflow-y-auto pr-2">
+                <div id="noResults" class="text-center py-12 text-dark-light">
+                    <i class="fa fa-search text-3xl mb-2"></i>
+                    <p>暂无检查结果</p>
+                </div>
+                <div id="resultsList" class="space-y-4 hidden"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-6">
+        <div class="container mx-auto px-4 text-center text-dark-light text-sm">
+            <p>© 2025 投标文件智能检查系统 | 版本 1.0.0</p>
+            <div class="mt-2 space-x-4">
+                <a href="#" class="hover:text-primary transition-custom">隐私政策</a>
+                <a href="#" class="hover:text-primary transition-custom">使用条款</a>
+                <a href="#" class="hover:text-primary transition-custom">联系我们</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 通知弹窗 -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-dark text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center z-50">
+        <i id="toastIcon" class="fa fa-info-circle mr-2"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // DOM元素
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadContainer = document.getElementById('uploadContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const progressContainer = document.getElementById('progressContainer');
+        const fileNameElement = document.getElementById('fileName');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const resultContent = document.getElementById('resultContent');
+        const resultsList = document.getElementById('resultsList');
+        const noResults = document.getElementById('noResults');
+        const clearResultsBtn = document.getElementById('clearResults');
+        const resultTabs = document.querySelectorAll('.resultTab');
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastMessage = document.getElementById('toastMessage');
+        const successCountElement = document.getElementById('successCount');
+        const warningCountElement = document.getElementById('warningCount');
+        const errorCountElement = document.getElementById('errorCount');
+
+        // 统计数据
+        let resultStats = {
+            success: 0,
+            warning: 0,
+            error: 0
+        };
+        
+        // 所有结果数据
+        let allResults = [];
+
+        // 显示通知
+        function showToast(message, type = 'info') {
+            toastMessage.textContent = message;
+            
+            // 设置图标和颜色
+            toastIcon.className = 'fa mr-2';
+            switch(type) {
+                case 'success':
+                    toastIcon.classList.add('fa-check-circle');
+                    toast.classList.add('bg-success');
+                    break;
+                case 'error':
+                    toastIcon.classList.add('fa-exclamation-circle');
+                    toast.classList.add('bg-danger');
+                    break;
+                case 'warning':
+                    toastIcon.classList.add('fa-exclamation-triangle');
+                    toast.classList.add('bg-warning');
+                    break;
+                default:
+                    toastIcon.classList.add('fa-info-circle');
+                    toast.classList.add('bg-primary');
+            }
+            
+            // 显示动画
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+                
+                // 重置样式
+                setTimeout(() => {
+                    toast.className = 'fixed bottom-6 right-6 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center z-50';
+                }, 300);
+            }, 3000);
+        }
+
+        // 拖放功能
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropZone.classList.add('border-primary');
+            dropZone.classList.add('bg-primary/10');
+        }
+
+        function unhighlight() {
+            dropZone.classList.remove('border-primary');
+            dropZone.classList.remove('bg-primary/10');
+        }
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files.length) {
+                handleFiles(files[0]);
+            }
+        }
+
+        // 文件选择处理
+        fileInput.addEventListener('change', function() {
+            if (this.files.length) {
+                handleFiles(this.files[0]);
+            }
+        });
+
+        // 点击上传区域触发文件选择
+        dropZone.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // 处理文件上传
+        function handleFiles(file) {
+            // 验证文件类型
+            if (!file.name.match(/\.docx$/i)) {
+                showToast('请上传 .docx 格式的文件', 'error');
+                return;
+            }
+            
+            // 验证文件大小
+            if (file.size > 20 * 1024 * 1024) { // 20MB
+                showToast('文件大小不能超过 20MB', 'error');
+                return;
+            }
+            
+            // 显示进度条
+            fileNameElement.textContent = file.name;
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            progressContainer.classList.remove('hidden');
+            
+            // 模拟上传进度
+            uploadFile(file);
+        }
+
+        // 模拟文件上传和处理
+        function uploadFile(file) {
+            // 模拟进度更新
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress > 90) progress = 90;
+                progressBar.style.width = `${progress}%`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+                
+                if (progress >= 90) {
+                    clearInterval(interval);
+                    
+                    // 模拟API调用
+                    setTimeout(() => {
+                        // 隐藏上传区域，显示结果区域
+                        uploadContainer.classList.add('hidden');
+                        resultContainer.classList.remove('hidden');
+                        
+                        // 模拟获取结果
+                        fetchResults();
+                    }, 1000);
+                }
+            }, 500);
+        }
+
+        // 模拟获取检查结果
+        function fetchResults() {
+            // 模拟API响应延迟
+            setTimeout(() => {
+                // 模拟结果数据
+                const mockResults = [
+                    {
+                        "条款号": "1.1",
+                        "要求": "投标文件需包含公司营业执照复印件并加盖公章",
+                        "结果": "✅ 符合要求",
+                        "类型": "success",
+                        "建议": ""
+                    },
+                    {
+                        "条款号": "2.3",
+                        "要求": "技术方案需详细说明项目实施计划和进度安排",
+                        "结果": "⚠️ 需要注意",
+                        "类型": "warning",
+                        "建议": "进度安排较为笼统，建议补充详细的里程碑计划和资源分配方案"
+                    },
+                    {
+                        "条款号": "3.2",
+                        "要求": "投标报价需包含详细的分项报价表",
+                        "结果": "❌ 不符合要求",
+                        "类型": "error",
+                        "建议": "未找到分项报价表，请补充完整的报价明细，包括人工、材料、设备等各项费用"
+                    },
+                    {
+                        "条款号": "4.1",
+                        "要求": "需提供近三年类似项目业绩证明",
+                        "结果": "✅ 符合要求",
+                        "类型": "success",
+                        "建议": ""
+                    },
+                    {
+                        "条款号": "5.2",
+                        "要求": "项目负责人需具备相关行业高级职称",
+                        "结果": "❌ 不符合要求",
+                        "类型": "error",
+                        "建议": "项目负责人仅具备中级职称，请更换具备高级职称的项目负责人或提供相关证明材料"
+                    },
+                    {
+                        "条款号": "6.4",
+                        "要求": "投标文件需按规定格式签署并加盖单位公章",
+                        "结果": "⚠️ 需要注意",
+                        "类型": "warning",
+                        "建议": "部分页面未找到签署日期，建议检查所有需要签署的页面并补充完整日期"
+                    }
+                ];
+                
+                // 处理结果
+                processResults(mockResults);
+                showToast('文件检查完成', 'success');
+            }, 1500);
+        }
+
+        // 处理结果数据
+        function processResults(results) {
+            allResults = results;
+            
+            // 统计结果
+            resultStats = {
+                success: results.filter(r => r.type === 'success').length,
+                warning: results.filter(r => r.type === 'warning').length,
+                error: results.filter(r => r.type === 'error').length
+            };
+            
+            // 更新统计数字
+            successCountElement.textContent = resultStats.success;
+            warningCountElement.textContent = resultStats.warning;
+            errorCountElement.textContent = resultStats.error;
+            
+            // 显示结果列表
+            displayResults(results);
+        }
+
+        // 显示结果列表
+        function displayResults(results) {
+            // 清空现有结果
+            resultsList.innerHTML = '';
+            
+            if (results.length === 0) {
+                noResults.classList.remove('hidden');
+                resultsList.classList.add('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            resultsList.classList.remove('hidden');
+            
+            // 添加结果项
+            results.forEach((result, index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = `result-item border-l-4 rounded-r-lg p-4 bg-gray-50 transition-custom hover:shadow-md ${
+                    result.type === 'success' ? 'border-success' : 
+                    result.type === 'warning' ? 'border-warning' : 'border-danger'
+                }`;
+                
+                // 设置延迟动画
+                resultItem.style.opacity = '0';
+                resultItem.style.transform = 'translateY(10px)';
+                resultItem.style.transition = `opacity 0.3s ease, transform 0.3s ease`;
+                
+                resultItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-medium text-dark">条款 ${result.条款号}</h3>
+                        <span class="px-2 py-1 rounded text-xs font-medium ${
+                            result.type === 'success' ? 'bg-success/10 text-success' : 
+                            result.type === 'warning' ? 'bg-warning/10 text-warning' : 'bg-danger/10 text-danger'
+                        }">${result.结果}</span>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-sm text-dark-light mb-1"><strong>要求:</strong> ${result.要求}</p>
+                        ${result.建议 ? `<p class="text-sm text-dark-light"><strong>建议:</strong> ${result.建议}</p>` : ''}
+                    </div>
+                `;
+                
+                resultsList.appendChild(resultItem);
+                
+                // 触发动画
+                setTimeout(() => {
+                    resultItem.style.opacity = '1';
+                    resultItem.style.transform = 'translateY(0)';
+                }, 50 * index);
+            });
+        }
+
+        // 清除结果
+        clearResultsBtn.addEventListener('click', function() {
+            // 重置统计数据
+            resultStats = { success: 0, warning: 0, error: 0 };
+            successCountElement.textContent = '0';
+            warningCountElement.textContent = '0';
+            errorCountElement.textContent = '0';
+            
+            // 清空结果列表
+            resultsList.innerHTML = '';
+            noResults.classList.remove('hidden');
+            resultsList.classList.add('hidden');
+            
+            // 显示上传区域
+            resultContainer.classList.add('hidden');
+            uploadContainer.classList.remove('hidden');
+            progressContainer.classList.add('hidden');
+            
+            // 重置文件输入
+            fileInput.value = '';
+            
+            showToast('已清除检查结果', 'info');
+        });
+
+        // 结果标签切换
+        resultTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的活跃状态
+                resultTabs.forEach(t => {
+                    t.classList.remove('border-primary', 'text-primary');
+                    t.classList.add('border-transparent', 'text-dark-light');
+                });
+                
+                // 设置当前标签为活跃
+                this.classList.add('border-primary', 'text-primary');
+                this.classList.remove('border-transparent', 'text-dark-light');
+                
+                const tabType = this.getAttribute('data-tab');
+                
+                // 筛选结果
+                if (tabType === 'all') {
+                    displayResults(allResults);
+                } else {
+                    const filteredResults = allResults.filter(result => result.type === tabType);
+                    displayResults(filteredResults);
+                }
+            });
+        });
+
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('opacity-0');
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                document.body.classList.remove('opacity-0');
+            }, 100);
+        });
+    </script>
+</body>
+</html>

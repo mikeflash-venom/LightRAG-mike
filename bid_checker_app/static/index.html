@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>投标文件检查系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>投标文件检查系统</h1>
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div class="form-group">
+                <label for="file">上传投标文件 (.docx)</label>
+                <input type="file" id="file" name="file" accept=".docx" required>
+            </div>
+            <button type="submit" class="btn">开始检查</button>
+        </form>
+
+        {% if results %}
+            <div class="results">
+                <h2>检查结果</h2>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>条款号</th>
+                            <th>要求</th>
+                            <th>结果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in results %}
+                            <tr>
+                                <td>{{ item.条款号 }}</td>
+                                <td>{{ item.要求 }}</td>
+                                <td class="{{ 'pass' if '✅' in item.结果 else 'fail' }}">
+                                    {{ item.结果 }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投标文件检查系统</title>
+    <script src="https://cdn.tailwindcss.com/3.3.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .file-upload {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        .file-upload:hover {
+            border-color: #6366f1;
+            background-color: #f8fafc;
+        }
+        .result-item {
+            transition: all 0.2s ease;
+        }
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .error-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-3">投标文件内容检查系统</h1>
+            <p class="text-lg text-gray-600">专业、高效的投标文件合规性检查工具</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 文件上传区域 -->
+            <div class="glass-card p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 mr-4">
+                        <i class="fas fa-file-word text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-gray-800">文件上传</h2>
+                </div>
+
+                <div class="file-upload rounded-lg p-8 text-center cursor-pointer mb-6" id="dropZone">
+                    <div class="mx-auto w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-500 mb-4">
+                        <i class="fas fa-cloud-upload-alt text-2xl"></i>
+                    </div>
+                    <p class="text-gray-600 mb-2">拖放文件到此处或点击上传</p>
+                    <p class="text-sm text-gray-500">仅支持 .docx 格式文件</p>
+                    <input type="file" id="fileInput" class="hidden" accept=".docx" />
+                </div>
+
+                <button id="uploadBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                    <i class="fas fa-upload mr-2"></i> 上传文件
+                </button>
+
+                <div class="mt-4 text-sm text-gray-500 flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-indigo-500"></i>
+                    <span>系统将自动检查文件的完整性、格式和内容合规性</span>
+                </div>
+            </div>
+
+            <!-- 检查结果区域 -->
+            <div class="glass-card p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-4">
+                        <i class="fas fa-clipboard-check text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-gray-800">检查结果</h2>
+                </div>
+
+                <div id="resultContainer" class="space-y-4">
+                    <div class="bg-gray-50 rounded-lg p-6 text-center">
+                        <i class="fas fa-file-alt text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-gray-500">上传文件后，系统将自动显示检查结果</p>
+                    </div>
+                </div>
+
+                <!-- 结果模板 -->
+                <template id="resultTemplate">
+                    <div class="result-item bg-white rounded-lg p-4 border-l-4 border-${color}-500 shadow-sm">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <div class="h-8 w-8 rounded-full bg-${color}-100 flex items-center justify-center text-${color}-600">
+                                    <i class="fas fa-${icon}"></i>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-gray-800">条款号: ${条款号}</h3>
+                                <div class="mt-1 text-sm text-gray-600">
+                                    <p>要求: ${要求}</p>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-${color}-100 text-${color}-800">
+                                        <i class="fas fa-info-circle mr-1"></i> ${结果}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-50 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>created by <a href="https://space.coze.cn" class="text-indigo-600 hover:text-indigo-800">coze space</a></p>
+            <p class="mt-1">页面内容均由 AI 生成，仅供参考</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded: DOMContentLoaded triggered'); // 调试：页面加载
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultTemplate = document.getElementById('resultTemplate').innerHTML;
+
+            // 确认元素存在
+            if (!dropZone || !fileInput || !uploadBtn || !resultContainer) {
+                console.error('Required DOM elements missing:', { dropZone, fileInput, uploadBtn, resultContainer });
+                return;
+            }
+
+            // 处理文件上传
+            uploadBtn.addEventListener('click', function() {
+                console.log('Upload button clicked'); // 调试：按钮点击
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                console.log('File input changed:', e.target.files); // 调试：文件选择
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                } else {
+                    console.warn('No file selected');
+                }
+            });
+
+            // 拖放功能
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                console.log('Dragover triggered'); // 调试：拖动进入
+                this.classList.add('border-indigo-500', 'bg-indigo-50');
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                console.log('Dragleave triggered'); // 调试：拖动离开
+                this.classList.remove('border-indigo-500', 'bg-indigo-50');
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                console.log('Drop triggered:', e.dataTransfer.files); // 调试：文件拖放
+                this.classList.remove('border-indigo-500', 'bg-indigo-50');
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileUpload(e.dataTransfer.files[0]);
+                } else {
+                    console.warn('No files dropped');
+                }
+            });
+
+            dropZone.addEventListener('click', function() {
+                console.log('Drop zone clicked'); // 调试：点击拖放区域
+                fileInput.click();
+            });
+
+            // 处理文件上传逻辑
+            async function handleFileUpload(file) {
+                console.log('handleFileUpload called:', file.name); // 调试：开始上传
+                if (!file.name.match(/\.docx$/i)) {
+                    console.warn('Invalid file type:', file.name);
+                    alert('请上传 .docx 格式文件');
+                    resultContainer.innerHTML = `
+                        <div class="bg-red-50 rounded-lg p-6 text-center">
+                            <i class="fas fa-exclamation-circle text-3xl text-red-500 mb-3"></i>
+                            <p class="text-red-600">请上传 .docx 格式文件</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                resultContainer.innerHTML = `
+                    <div class="bg-blue-50 rounded-lg p-6 text-center">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                            <i class="fas fa-spinner fa-spin text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-800 mb-1">正在检查 ${file.name}</h3>
+                        <p class="text-gray-600">系统正在分析文件内容，请稍候...</p>
+                    </div>
+                `;
+
+                try {
+                    console.log('Uploading file to /api/upload'); // 调试：发送上传请求
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const uploadResponse = await fetch('http://127.0.0.1:5000/api/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    console.log('Upload response status:', uploadResponse.status); // 调试：上传响应状态
+                    if (!uploadResponse.ok) {
+                        throw new Error(`Upload failed with status ${uploadResponse.status}`);
+                    }
+                    const uploadData = await uploadResponse.json();
+                    if (uploadData.error) {
+                        throw new Error(uploadData.error);
+                    }
+                    console.log('Upload successful:', uploadData); // 调试：上传成功
+
+                    console.log('Fetching catalog and requirements'); // 调试：获取目录和条款
+                    const [catalogResponse, requirementsResponse] = await Promise.all([
+                        fetch('http://127.0.0.1:5000/api/catalog'),
+                        fetch('http://127.0.0.1:5000/api/requirements')
+                    ]);
+                    console.log('Catalog response status:', catalogResponse.status); // 调试：目录响应状态
+                    console.log('Requirements response status:', requirementsResponse.status); // 调试：条款响应状态
+                    if (!catalogResponse.ok || !requirementsResponse.ok) {
+                        throw new Error(`API fetch failed: catalog=${catalogResponse.status}, requirements=${requirementsResponse.status}`);
+                    }
+                    const catalogData = await catalogResponse.json();
+                    const requirementsData = await requirementsResponse.json();
+                    if (catalogData.error || requirementsData.error) {
+                        throw new Error(catalogData.error || requirementsData.error);
+                    }
+
+                    console.log('Running checkBid'); // 调试：运行检查
+                    const results = checkBid(uploadData.text, catalogData.catalog, requirementsData.requirements);
+                    console.log('Check results:', results); // 调试：检查结果
+                    showResults(file.name, results);
+                } catch (error) {
+                    console.error('Error in handleFileUpload:', error); // 调试：错误信息
+                    resultContainer.innerHTML = `
+                        <div class="bg-red-50 rounded-lg p-6 text-center">
+                            <i class="fas fa-exclamation-circle text-3xl text-red-500 mb-3"></i>
+                            <p class="text-red-600">处理失败: ${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+
+            // 模拟 check_bid 函数
+            function checkBid(text, catalog, requirements) {
+                console.log('checkBid called with:', { textLength: text.length, catalog, requirements }); // 调试：检查输入
+                const results = [];
+                const sections = splitByCatalog(text, catalog);
+                const missingSections = sections.missing;
+                const emptySections = sections.empty;
+                const sectionContents = sections.sections;
+
+                requirements.forEach(req => {
+                    const 条款号 = req.条款号 || "-";
+                    const 要求 = req.要求 || "";
+                    const 数值限制 = req.数值限制 || null;
+
+                    let coreReq = 要求.replace(/必须.*/, "").replace(/[：:\s。]/g, "");
+                    let matchedContent = null;
+                    for (let [title, content] of Object.entries(sectionContents)) {
+                        if (coreReq.includes(title) || stringSimilarity(coreReq, title) >= 0.7) {
+                            matchedContent = content;
+                            break;
+                        }
+                    }
+
+                    let status;
+                    if (数值限制 !== null) {
+                        const bidAmount = extractBidAmount(text);
+                        if (bidAmount === null) {
+                            status = "❌ 未找到投标总报价";
+                        } else if (bidAmount > 数值限制) {
+                            status = `❌ 投标报价 ${bidAmount} 超过最高限价 ${数值限制}`;
+                        } else {
+                            status = "✅ 符合要求";
+                        }
+                    } else {
+                        if (matchedContent) {
+                            if (isEffectiveContent(matchedContent)) {
+                                if (["印章", "签字", "签章"].some(x => 要求.includes(x))) {
+                                    status = matchedContent.includes("电子印章") || matchedContent.includes("电子签章")
+                                        ? "✅ 符合要求"
+                                        : `⚠️ 未检测到电子印章/签字，建议人工核验（条款: ${条款号}）`;
+                                } else {
+                                    status = "✅ 符合要求";
+                                }
+                            } else {
+                                status = `❌ 章节内容为空: ${coreReq}`;
+                            }
+                        } else {
+                            status = ["印章", "签字", "签章"].some(x => 要求.includes(x))
+                                ? `⚠️ 条款要求电子印章/签字，但未找到对应章节: ${coreReq}，请人工核验`
+                                : `❌ 未找到相关内容: ${coreReq}`;
+                        }
+                    }
+
+                    results.push({ 条款号, 要求, 结果: status });
+                });
+
+                missingSections.forEach(missing => {
+                    results.push({
+                        条款号: "-",
+                        要求: `投标文件必须包含目录项: ${missing}`,
+                        结果: `❌ 缺少目录项: ${missing}`
+                    });
+                });
+
+                emptySections.forEach(empty => {
+                    results.push({
+                        条款号: "-",
+                        要求: `投标文件目录项 ${empty} 必须包含有效内容`,
+                        结果: `❌ 章节内容为空: ${empty}`
+                    });
+                });
+
+                return results;
+            }
+
+            // 提取投标总报价
+            function extractBidAmount(text) {
+                const pattern = /(?:总报价|投标报价)\D*([\d,]+\.?\d*)/;
+                const match = text.match(pattern);
+                console.log('extractBidAmount:', { pattern, match }); // 调试：报价提取
+                return match ? parseFloat(match[1].replace(",", "")) : null;
+            }
+
+            // 判断内容是否有效
+            function isEffectiveContent(text) {
+                if (!text || text.trim().length === 0) {
+                    console.log('isEffectiveContent: empty text'); // 调试：空内容
+                    return false;
+                }
+                let cleaned = text.replace(/\s+/g, "").replace(/无|空白|见网站/g, "");
+                if (cleaned.length === 0) {
+                    console.log('isEffectiveContent: cleaned text empty'); // 调试：清理后为空
+                    return false;
+                }
+                const isValid = !/^[|\-─\+、，。：:.【】\[\]（）()0-9a-zA-Z]*$/.test(cleaned);
+                console.log('isEffectiveContent:', { text, cleaned, isValid }); // 调试：内容有效性
+                return isValid;
+            }
+
+            // 字符串相似度
+            function stringSimilarity(a, b) {
+                const longer = a.length > b.length ? a : b;
+                const shorter = a.length > b.length ? b : a;
+                if (longer.length === 0) return 1.0;
+                let matches = 0;
+                for (let i = 0; i < shorter.length; i++) {
+                    if (shorter[i] === longer[i]) matches++;
+                }
+                console.log('stringSimilarity:', { a, b, similarity: matches / longer.length }); // 调试：相似度
+                return matches / longer.length;
+            }
+
+            // 分割文本为章节
+            function splitByCatalog(text, catalog) {
+                console.log('splitByCatalog called:', { textLength: text.length, catalog }); // 调试：分割输入
+                const sections = {};
+                const missingSections = [];
+                const emptySections = [];
+                const potentialTitles = text.split('\n').map(line => line.trim()).filter(line => line);
+
+                catalog.forEach((title, i) => {
+                    const cleanTitle = title.replace(/^\d+[.\、]?\s*|[：:]\s*|\s*\(.*\)$/g, '').trim();
+                    let matchedContent = null;
+
+                    for (const line of potentialTitles) {
+                        const lineClean = line.replace(/^\d+[.\、]?\s*|[：:]\s*|\s*\(.*\)$/g, '').replace(/\s+/g, '');
+                        if (cleanTitle.includes(lineClean) || stringSimilarity(cleanTitle, lineClean) >= 0.7) {
+                            const start = text.indexOf(line);
+                            const nextPos = (i + 1 < catalog.length)
+                                ? text.indexOf(potentialTitles.find(l => l.includes(catalog[i + 1].replace(/^\d+[.\、]?\s*|[：:]\s*|\s*\(.*\)$/g, '').trim()), start + 1) || text.length
+                                : text.length;
+                            matchedContent = text.slice(start, nextPos).trim();
+                            break;
+                        }
+                    }
+
+                    if (matchedContent) {
+                        sections[cleanTitle] = matchedContent;
+                        if (!isEffectiveContent(matchedContent)) {
+                            emptySections.push(cleanTitle);
+                        }
+                    } else {
+                        missingSections.push(cleanTitle);
+                    }
+                });
+
+                console.log('splitByCatalog result:', { sections, missing: missingSections, empty: emptySections }); // 调试：分割结果
+                return { sections, missing: missingSections, empty: emptySections };
+            }
+
+            // 显示检查结果
+            function showResults(filename, results) {
+                console.log('showResults called:', { filename, results }); // 调试：显示结果
+                const errorCount = results.filter(r => r.结果.includes("❌")).length;
+                const warningCount = results.filter(r => r.结果.includes("⚠️")).length;
+
+                let resultsHTML = `
+                    <div class="bg-green-50 rounded-lg p-4 mb-4 flex items-start">
+                        <div class="flex-shrink-0">
+                            <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                <i class="fas fa-check"></i>
+                            </div>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-gray-800">检查完成: ${filename}</h3>
+                            <div class="mt-1 text-sm text-gray-600">
+                                <p>共发现 ${errorCount} 处错误，${warningCount} 处警告</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                results.forEach(result => {
+                    const type = result.结果.includes("❌") ? 'error' :
+                                 result.结果.includes("⚠️") ? 'warning' : 'success';
+                    const color = type === 'error' ? 'red' :
+                                 type === 'warning' ? 'yellow' : 'green';
+                    const icon = type === 'error' ? 'times-circle' :
+                                type === 'warning' ? 'exclamation-triangle' : 'check-circle';
+
+                    resultsHTML += resultTemplate
+                        .replace(/\${color}/g, color)
+                        .replace(/\${icon}/g, icon)
+                        .replace(/\${条款号}/g, result.条款号)
+                        .replace(/\${要求}/g, result.要求)
+                        .replace(/\${结果}/g, result.结果);
+                });
+
+                resultContainer.innerHTML = resultsHTML;
+            }
+        });
+    </script>
+</body>
+</html>

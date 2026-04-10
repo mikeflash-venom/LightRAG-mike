@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt 调试台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-100 min-h-screen">
+  <div class="max-w-5xl mx-auto p-6">
+    <h1 class="text-2xl font-bold text-neutral-700 mb-4">Prompt 调试台</h1>
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-neutral-600 mb-1">大模型判断招标文件每个章节内容是否满足条款要求, 完整 Prompt（将直接发送给大模型）</label>
+<!--        <textarea name="prompt_template" class="w-full h-96 p-3 border rounded" placeholder="在此编辑完整 Prompt">{{ prompt_template }}</textarea>-->
+        <textarea name="prompt_template" class="w-full h-96 p-3 border rounded font-mono text-sm" placeholder="在此编辑完整 Prompt" wrap="soft" style="white-space: pre; overflow-wrap: normal; overflow-x: auto;">{{ prompt_template }}</textarea>
+        <p class="text-xs text-neutral-500 mt-1">系统不再展示或要求额外的条款/章节输入框；你可在此处自由编辑完整 Prompt 并直接运行。</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="submit" name="action" value="preview" class="bg-neutral-600 text-white px-4 py-2 rounded">预览 Prompt</button>
+      </div>
+    </form>
+
+    <hr class="my-8">
+
+    <h2 class="text-xl font-semibold text-neutral-700 mb-3">目录 Prompt 调试（知识库目录获取）</h2>
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-neutral-600 mb-1">目录 Prompt（用于 knowledge_base.get_catalog_from_knowledge_base）</label>
+        <textarea name="catalog_prompt" class="w-full h-40 p-3 border rounded font-mono text-sm" placeholder="输入目录 Prompt" wrap="soft" style="white-space: pre; overflow-wrap: normal; overflow-x: auto;">{{ catalog_prompt }}</textarea>
+        <p class="text-xs text-neutral-500 mt-1">保存后主流程将使用此目录 Prompt 调用 lightrag_api_zhaobiao.py。</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="submit" name="catalog_action" value="catalog_preview" class="bg-neutral-600 text-white px-4 py-2 rounded">预览 Prompt</button>
+      </div>
+    </form>
+
+    {% if rendered_catalog_prompt %}
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-2">目录 Prompt 预览</h3>
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ rendered_catalog_prompt }}</pre>
+    </div>
+    {% endif %}
+
+    <!-- 底部操作区：统一运行与重置 -->
+    <div class="mt-10 flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <form method="POST">
+          <input type="hidden" name="action" value="run">
+          <input type="hidden" name="prompt_template" value="{{ prompt_template }}">
+          <button type="submit" class="bg-primary text-white px-4 py-2 rounded">运行 LLM</button>
+        </form>
+
+        <form method="POST">
+          <input type="hidden" name="catalog_action" value="catalog_run">
+          <input type="hidden" name="catalog_prompt" value="{{ catalog_prompt }}">
+          <button type="submit" class="bg-primary text-white px-4 py-2 rounded">运行获取目录</button>
+        </form>
+
+        <a href="/debug-prompt/reset" class="text-neutral-600 underline">重置为默认模板</a>
+      </div>
+    </div>
+
+    {% if catalog_response %}
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-2">目录原始返回</h3>
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ catalog_response }}</pre>
+    </div>
+    {% endif %}
+
+    {% if catalog_lines %}
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-2">提取到的目录行</h3>
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ catalog_lines | tojson(indent=2) }}</pre>
+    </div>
+    {% endif %}
+
+    {% if catalog_list %}
+    <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-2">清洗后的目录列表</h3>
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ catalog_list | tojson(indent=2) }}</pre>
+    </div>
+    {% endif %}
+
+    {% if rendered_prompt %}
+    <div class="mt-6">
+      <h2 class="text-lg font-semibold mb-2">最终 Prompt 预览</h2>
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ rendered_prompt }}</pre>
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <div class="mt-6">
+      <h2 class="text-lg font-semibold mb-2">LLM 返回</h2>
+      {% if result.raw %}
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ result.raw }}</pre>
+      {% else %}
+      <pre class="bg-white p-3 border rounded overflow-auto whitespace-pre-wrap">{{ result | tojson(indent=2) }}</pre>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

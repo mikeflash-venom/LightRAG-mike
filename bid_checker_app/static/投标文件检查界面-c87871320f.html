@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投标文件检查系统</title>
+    <script src="https://cdn.tailwindcss.com/3.3.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .file-upload {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: #6366f1;
+            background-color: #f8fafc;
+        }
+        
+        .result-item {
+            transition: all 0.2s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        
+        .error-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-3">投标文件内容检查系统</h1>
+            <p class="text-lg text-gray-600">专业、高效的投标文件合规性检查工具</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 文件上传区域 -->
+            <div class="glass-card p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 mr-4">
+                        <i class="fas fa-file-word text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-gray-800">文件上传</h2>
+                </div>
+                
+                <div class="file-upload rounded-lg p-8 text-center cursor-pointer mb-6" id="dropZone">
+                    <div class="mx-auto w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-500 mb-4">
+                        <i class="fas fa-cloud-upload-alt text-2xl"></i>
+                    </div>
+                    <p class="text-gray-600 mb-2">拖放文件到此处或点击上传</p>
+                    <p class="text-sm text-gray-500">仅支持 .doc 或 .docx 格式文件</p>
+                    <input type="file" id="fileInput" class="hidden" accept=".doc,.docx" />
+                </div>
+                
+                <button id="uploadBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                    <i class="fas fa-upload mr-2"></i> 上传文件
+                </button>
+                
+                <div class="mt-4 text-sm text-gray-500 flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-indigo-500"></i>
+                    <span>系统将自动检查文件的完整性、格式和内容合规性</span>
+                </div>
+            </div>
+            
+            <!-- 检查结果区域 -->
+            <div class="glass-card p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-4">
+                        <i class="fas fa-clipboard-check text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-gray-800">检查结果</h2>
+                </div>
+                
+                <div id="resultContainer" class="space-y-4">
+                    <div class="bg-gray-50 rounded-lg p-6 text-center">
+                        <i class="fas fa-file-alt text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-gray-500">上传文件后，系统将自动显示检查结果</p>
+                    </div>
+                </div>
+                
+                <!-- 示例结果项 (实际由JS动态生成) -->
+                <template id="resultTemplate">
+                    <div class="result-item bg-white rounded-lg p-4 border-l-4 border-${color}-500 shadow-sm">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <div class="h-8 w-8 rounded-full bg-${color}-100 flex items-center justify-center text-${color}-600">
+                                    <i class="fas fa-${icon}"></i>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-gray-800">${title}</h3>
+                                <div class="mt-1 text-sm text-gray-600">
+                                    <p>${description}</p>
+                                </div>
+                                ${location ? `<div class="mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-${color}-100 text-${color}-800">
+                                        <i class="fas fa-map-marker-alt mr-1"></i> ${location}
+                                    </span>
+                                </div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-gray-50 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>created by <a href="https://space.coze.cn" class="text-indigo-600 hover:text-indigo-800">coze space</a></p>
+            <p class="mt-1">页面内容均由 AI 生成，仅供参考</p>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTemplate = document.getElementById('resultTemplate').innerHTML;
+
+        // 处理文件上传
+        uploadBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        // 拖放功能
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('border-indigo-500', 'bg-indigo-50');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-indigo-500', 'bg-indigo-50');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-indigo-500', 'bg-indigo-50');
+
+            if (e.dataTransfer.files.length > 0) {
+                handleFileUpload(e.dataTransfer.files[0]);
+            }
+        });
+
+        // 点击拖放区域
+        dropZone.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // 处理文件上传逻辑
+        function handleFileUpload(file) {
+            // 检查文件类型
+            if (!file.name.match(/\.(doc|docx)$/i)) {
+                alert('请上传Word文档(.doc或.docx文件)');
+                return;
+            }
+
+            // 显示上传成功和检查中状态
+            resultContainer.innerHTML = `
+                <div class="bg-blue-50 rounded-lg p-6 text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                        <i class="fas fa-spinner fa-spin text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-800 mb-1">正在检查 ${file.name}</h3>
+                    <p class="text-gray-600">系统正在分析文件内容，请稍候...</p>
+                </div>
+            `;
+
+            // 通过AJAX上传文件到后端
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('http://localhost:8000/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    resultContainer.innerHTML = `
+                        <div class="bg-red-50 rounded-lg p-6 text-center">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                                <i class="fas fa-exclamation-circle text-red-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-800 mb-1">检查失败</h3>
+                            <p class="text-gray-600">${data.error}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                showResults(data);
+            })
+            .catch(error => {
+                resultContainer.innerHTML = `
+                    <div class="bg-red-50 rounded-lg p-6 text-center">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                            <i class="fas fa-exclamation-circle text-red-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-800 mb-1">检查失败</h3>
+                        <p class="text-gray-600">网络错误: ${error.message}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // 显示检查结果
+        function showResults(data) {
+            let resultsHTML = `
+                <div class="bg-green-50 rounded-lg p-4 mb-4 flex items-start">
+                    <div class="flex-shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-gray-800">检查完成: ${data.filename}</h3>
+                        <div class="mt-1 text-sm text-gray-600">
+                            <p>共发现 ${data.error_count} 处错误，${data.warning_count} 处警告</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            data.results.forEach(result => {
+                const color = result.type === 'error' ? 'red' :
+                             result.type === 'warning' ? 'yellow' :
+                             result.type === 'success' ? 'green' : 'blue';
+
+                resultsHTML += resultTemplate
+                    .replace(/\${color}/g, color)
+                    .replace(/\${icon}/g, result.icon)
+                    .replace(/\${title}/g, result.title)
+                    .replace(/\${description}/g, result.description)
+                    .replace(/\${location}/g, result.location || '');
+            });
+
+            resultContainer.innerHTML = resultsHTML;
+        }
+    });
+    </script>
+</body>
+</html>

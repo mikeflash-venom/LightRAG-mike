@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招投标文件检查系统</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 自定义样式 -->
+    <style>
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .table-shadow {
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            }
+            .line-clamp-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .result-section {
+                width: 80%;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+        }
+        }
+        /* 自定义颜色和阴影 */
+        @layer components {
+            .card-shadow {
+                @apply shadow-[0_4px_20px_rgba(0,0,0,0.08)];
+            }
+            .hover-shadow {
+                @apply shadow-[0_8px_30px_rgba(0,0,0,0.12)];
+            }
+        }
+    </style>
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        success: '#52C41A',  /* 绿色：符合 */
+                        warning: '#FAAD14', /* 橙色：不符合 */
+                        danger: '#FF4D4F',
+                        neutral: {
+                            100: '#F5F7FA',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#272E3B',
+                            700: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                },
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral-100 font-inter min-h-screen flex flex-col">
+    <!-- 头部 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-file-text-o text-primary text-2xl"></i>
+                <h1 class="text-[clamp(1.2rem,3vw,1.8rem)] font-bold text-neutral-700">招投标文件检查系统</h1>
+            </div>
+            <div class="text-neutral-500 text-sm">高效 | 精准 | 便捷</div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="flex-grow container mx-auto px-4 py-8 md:py-12">
+        <!-- 上传区域 -->
+        <section class="max-w-3xl mx-auto bg-white rounded-xl card-shadow p-6 md:p-8 mb-8 transition-custom hover:hover-shadow">
+            <div class="text-center mb-6">
+                <h2 class="text-[clamp(1.1rem,2vw,1.5rem)] font-semibold text-neutral-700 mb-2">上传招投标文件</h2>
+                <p class="text-neutral-500">支持 .docx 和 .pdf 格式，系统将自动检查文档合规性</p>
+            </div>
+            <form method="POST" enctype="multipart/form-data" class="space-y-6" id="uploadForm">
+                <!-- 招标文件 -->
+                <div class="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center transition-custom hover:border-primary/70 hover:bg-primary/5">
+                    <label for="file_docx" class="cursor-pointer block">
+                        <div class="flex flex-col items-center justify-center">
+                            <i class="fa fa-cloud-upload text-4xl text-neutral-400 mb-4 transition-custom hover:text-primary"></i>
+                            <p class="text-neutral-600 mb-2" id="docxLabel">上传投标文件 (.docx / .pdf)  [必填项]</p>
+                            <span class="bg-primary text-white px-4 py-2 rounded-lg font-medium transition-custom hover:bg-primary/90 hover:shadow-md">
+                                选择文件
+                            </span>
+                            <p class="mt-4 text-xs text-neutral-500">最大 500MB</p>
+                        </div>
+                        <input id="file_docx" name="file_docx" type="file" class="hidden" accept=".docx,.pdf" required>
+                    </label>
+                </div>
+                <!-- 补充文件 -->
+                <div class="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center transition-custom hover:border-primary/70 hover:bg-primary/5">
+                    <label for="file_extra" class="cursor-pointer block">
+                        <div class="flex flex-col items-center justify-center">
+                            <i class="fa fa-cloud-upload text-4xl text-neutral-400 mb-4 transition-custom hover:text-primary"></i>
+                            <p class="text-neutral-600 mb-2" id="extraLabel">上传招标文件 (.docx / .pdf)  [可填项]</p>
+                            <span class="bg-primary text-white px-4 py-2 rounded-lg font-medium transition-custom hover:bg-primary/90 hover:shadow-md">
+                                选择文件
+                            </span>
+                            <p class="mt-4 text-xs text-neutral-500">最大 500MB</p>
+                        </div>
+                        <input id="file_extra" name="file_extra" type="file" class="hidden" accept=".docx,.pdf">
+                    </label>
+                </div>
+                <!-- 提交按钮 -->
+                <div class="flex justify-center">
+                    <button type="submit" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-lg shadow transition-custom flex items-center space-x-2 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2" id="submitBtn">
+                        <i class="fa fa-check-circle" aria-hidden="true"></i>
+                        <span>开始检查</span>
+                    </button>
+                </div>
+            </form>
+            <!-- 错误信息 -->
+            {% if error %}
+            <div class="mt-6 bg-danger/10 border border-danger/20 rounded-lg p-4 flex items-start">
+                <i class="fa fa-exclamation-circle text-danger mt-1 mr-3 text-lg" aria-hidden="true"></i>
+                <p class="text-danger text-sm">{{ error }}</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- 结果区域 -->
+        {% if results %}
+        <section class="max-w-4xl mx-auto bg-white rounded-xl card-shadow overflow-hidden transition-custom hover:hover-shadow">
+            <div class="bg-primary/5 border-b border-neutral-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-neutral-700 flex items-center">
+                        <i class="fa fa-list-alt text-primary mr-2"></i>
+                        检查结果
+                    </h2>
+                    <span class="bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">
+                        共 {{ results|length }} 项
+                    </span>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-neutral-200 table-shadow">
+                    <thead class="bg-white">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">条款号</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">要求</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">结果</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">原因</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-neutral-200">
+                        {% for r in results %}
+                        <tr class="hover:bg-neutral-50 transition-custom">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-neutral-700">{{ r['条款号'] }}</td>
+                            <td class="px-6 py-4 text-sm text-neutral-600 line-clamp-2 md:line-clamp-none">{{ r['要求'] }}</td>
+<!--                            <td class="px-6 py-4 whitespace-nowrap">-->
+<!--                                {% if r['结果'] is mapping and r['结果']['章节分析'] is sequence %}-->
+<!--                                    {% set has_non_compliance = r['结果']['章节分析'] | selectattr('判断', 'equalto', '不符合') | list | length > 0 %}-->
+<!--                                    {% if has_non_compliance or '不符合' in r['原因'] %}-->
+<!--                                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-warning/10 text-warning">-->
+<!--                                            <i class="fa fa-exclamation mr-1" aria-hidden="true"></i> 不符合-->
+<!--                                        </span>-->
+<!--                                    {% else %}-->
+<!--                                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-success/10 text-success">-->
+<!--                                            <i class="fa fa-check mr-1" aria-hidden="true"></i> 符合-->
+<!--                                        </span>-->
+<!--                                    {% endif %}-->
+<!--                                {% else %}-->
+<!--                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-warning/10 text-warning">-->
+<!--                                        <i class="fa fa-exclamation mr-1" aria-hidden="true"></i> 无结果-->
+<!--                                    </span>-->
+<!--                                {% endif %}-->
+<!--                            </td>-->
+
+                            {% set conclusion = r['结果']['整体结论'] if r['结果'] is mapping else r['结果'] %}
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if conclusion == "符合" %}
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-success/10 text-success">
+                                        <i class="fa fa-check mr-1"></i> 符合
+                                    </span>
+                                {% elif conclusion == "不符合" %}
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-warning/10 text-warning">
+                                        <i class="fa fa-exclamation mr-1"></i> 不符合
+                                    </span>
+                                {% endif %}
+                            </td>
+
+
+<!--                            <td class="px-6 py-4 whitespace-nowrap">-->
+<!--                                {% if r['结果'] == "符合" %}-->
+<!--                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-success/10 text-success">-->
+<!--                                        <i class="fa fa-check mr-1"></i> 符合-->
+<!--                                    </span>-->
+<!--                                {% elif r['结果'] == "不符合" %}-->
+<!--                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-warning/10 text-warning">-->
+<!--                                        <i class="fa fa-exclamation mr-1"></i> 不符合-->
+<!--                                    </span>-->
+<!--                                {% else %}-->
+<!--                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-neutral-300 text-neutral-600">-->
+<!--                                        <i class="fa fa-question-circle mr-1"></i> 无结果-->
+<!--                                    </span>-->
+<!--                                {% endif %}-->
+<!--                            </td>-->
+
+                            <td class="px-6 py-4 text-sm text-neutral-600">
+                                {% if r['结果'] is mapping and r['结果']['章节分析'] is sequence %}
+                                <ul class="list-disc pl-5">
+                                    {% for analysis in r['结果']['章节分析'] %}
+                                    <li>{{ analysis['章节标题'] }}: {{ analysis['判断'] }} - {{ analysis['说明'] }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-neutral-500">无章节分析</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-neutral-50 px-6 py-4 border-t border-neutral-200 flex justify-between items-center">
+                <div class="text-sm text-neutral-500">
+                    检查完成于: <span class="font-medium">{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                </div>
+                <button onclick="window.location.reload()" class="text-primary hover:text-primary/80 text-sm font-medium transition-custom flex items-center">
+                    <i class="fa fa-refresh mr-1" aria-hidden="true"></i>
+                    重新检查
+                </button>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-neutral-200 py-6 mt-auto">
+        <div class="container mx-auto px-4 text-center text-neutral-500 text-sm">
+            <p>© 2025 招投标文件检查系统 | 优化版本</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 表单提交加载状态
+        const form = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+        form.addEventListener('submit', function(e) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i><span>检查中...</span>';
+            // 30秒后显示超时提示
+            setTimeout(() => {
+                if (submitBtn.disabled) {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'mt-6 bg-danger/10 border border-danger/20 rounded-lg p-4 flex items-start';
+                    errorDiv.innerHTML = '<i class="fa fa-exclamation-circle text-danger mt-1 mr-3 text-lg" aria-hidden="true"></i><p class="text-danger text-sm">处理时间较长，请耐心等待或刷新页面重试</p>';
+                    form.parentElement.appendChild(errorDiv);
+                }
+            }, 30000);
+        });
+
+        // 文件上传预览
+        const fileDocxInput = document.getElementById('file_docx');
+        const docxLabel = document.getElementById('docxLabel');
+        fileDocxInput.addEventListener('change', function() {
+            docxLabel.textContent = this.files[0]?.name ? `已选择: ${this.files[0].name}` : '上传投标文件 (.docx / .pdf)[必填项]';
+        });
+
+        const fileExtraInput = document.getElementById('file_extra');
+        const extraLabel = document.getElementById('extraLabel');
+        fileExtraInput.addEventListener('change', function() {
+            extraLabel.textContent = this.files[0]?.name ? `已选择: ${this.files[0].name}` : '上传招标文件 (.docx / .pdf)[可填项]';
+        });
+    </script>
+</body>
+</html>

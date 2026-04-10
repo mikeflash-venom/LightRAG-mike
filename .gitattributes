@@ -1,0 +1,2 @@
+index_default*/*.json filter=lfs diff=lfs merge=lfs -text
+index_default*/*.graphml filter=lfs diff=lfs merge=lfs -text

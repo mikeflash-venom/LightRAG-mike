@@ -29,7 +29,7 @@ lightrag.log
 *.pdf
 
 # Large local index data
-index_default*/
+
 
 # local experiments
 zhaobiao2/**/output/
